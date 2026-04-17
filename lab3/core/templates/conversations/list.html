@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Conversations{% endblock %}
+
+{% block content %}
+<div class="mb-20" style="display: flex; justify-content: space-between; align-items: center;">
+    <h1>Conversations ({{ conversations|length }})</h1>
+    <a href="{% url 'conversation_create' %}" class="btn btn-primary">+ New Conversation</a>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Client</th>
+            <th>Operator</th>
+            <th>Subject</th>
+            <th>Status</th>
+            <th>Created At</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in conversations %}
+        <tr>
+            <td>{{ c.id }}</td>
+            <td>{{ c.client_name }}</td>
+            <td>{{ c.operator_name }}</td>
+            <td>{{ c.subject }}</td>
+            <td>{{ c.status }}</td>
+            <td>{{ c.created_at|date:"Y-m-d H:i" }}</td>
+            <td class="actions">
+                <a href="{% url 'conversation_edit' c.id %}" class="btn btn-primary btn-sm">Edit</a>
+                <a href="{% url 'conversation_delete' c.id %}" class="btn btn-danger btn-sm">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">No conversations found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
