@@ -4,14 +4,9 @@ Actual logic lives in BLL (service), data access in DAL (repository).
 """
 
 from django.http import HttpResponse
-from django.contrib.auth.models import User
-from django.contrib.auth import authenticate
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny
+from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from rest_framework_simplejwt.tokens import RefreshToken
-from drf_spectacular.utils import extend_schema, inline_serializer
-from rest_framework import serializers
+from drf_spectacular.utils import extend_schema
 
 from core.repository.conversation_repository_impl import ConversationRepositoryImpl
 from core.service.conversation_service_impl import ConversationServiceImpl
@@ -44,90 +39,6 @@ def index_view(request):
     </html>
     """
     return HttpResponse(html)
-
-
-@extend_schema(
-    request=inline_serializer(
-        name='LoginRequest',
-        fields={
-            'email': serializers.EmailField(),
-            'password': serializers.CharField(min_length=4),
-        }
-    ),
-    responses={
-        200: inline_serializer(
-            name='LoginResponse',
-            fields={
-                'access': serializers.CharField(),
-                'refresh': serializers.CharField(),
-            }
-        )
-    },
-    summary='Login and get JWT token',
-)
-@api_view(['POST'])
-@permission_classes([AllowAny])
-def login_view(request):
-    """POST /auth/login/ — authenticate by email+password, return JWT."""
-    email = request.data.get('email', '')
-    password = request.data.get('password', '')
-
-    if len(email) < 4:
-        return Response({"error": "Email must be at least 4 characters"}, status=400)
-    if len(password) < 4:
-        return Response({"error": "Password must be at least 4 characters"}, status=400)
-
-    # find or create user by email
-    user, created = User.objects.get_or_create(
-        email=email,
-        defaults={'username': email},
-    )
-    if created:
-        user.set_password(password)
-        user.save()
-
-    user = authenticate(username=user.username, password=password)
-    if user is None:
-        return Response({"error": "Invalid credentials"}, status=401)
-
-    refresh = RefreshToken.for_user(user)
-    return Response({
-        "access": str(refresh.access_token),
-        "refresh": str(refresh),
-    })
-
-
-@extend_schema(
-    request=inline_serializer(
-        name='RegisterRequest',
-        fields={
-            'email': serializers.EmailField(),
-            'password': serializers.CharField(min_length=4),
-        }
-    ),
-    responses={201: inline_serializer(
-        name='RegisterResponse',
-        fields={'message': serializers.CharField()}
-    )},
-    summary='Register a new user',
-)
-@api_view(['POST'])
-@permission_classes([AllowAny])
-def register_view(request):
-    """POST /auth/register/ — create a new user."""
-    email = request.data.get('email', '')
-    password = request.data.get('password', '')
-
-    if len(email) < 4:
-        return Response({"error": "Email must be at least 4 characters"}, status=400)
-    if len(password) < 4:
-        return Response({"error": "Password must be at least 4 characters"}, status=400)
-
-    if User.objects.filter(email=email).exists():
-        return Response({"error": "User with this email already exists"}, status=400)
-
-    User.objects.create_user(username=email, email=email, password=password)
-    return Response({"message": "User registered successfully"}, status=201)
 
 
 @extend_schema(request=None, responses={200: {'type': 'string'}}, summary='Import CSV into database')

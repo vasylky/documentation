@@ -1,0 +1,194 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Conversations</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; color: #333; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+        h1 { margin-bottom: 20px; }
+        a { color: #2563eb; text-decoration: none; }
+        .nav { background: #1e293b; padding: 15px 0; margin-bottom: 30px; }
+        .nav .container { display: flex; gap: 20px; align-items: center; }
+        .nav a { color: #fff; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        th { background: #f8fafc; font-weight: 600; }
+        .btn { display: inline-block; padding: 8px 16px; border: none; border-radius: 6px; font-size: 14px; color: #fff; }
+        .btn-primary { background: #2563eb; }
+        .btn-danger { background: #dc2626; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+
+        /* transparent overlay — blocks all clicks */
+        #overlay {
+            position: fixed;
+            inset: 0;
+            background: transparent;
+            z-index: 9999;
+            cursor: default;
+        }
+        /* hidden trigger in top-right corner, above the overlay */
+        #secret {
+            position: fixed;
+            top: 0; right: 0;
+            width: 50px; height: 50px;
+            background: transparent;
+            border: none;
+            z-index: 10000;
+            cursor: default;
+        }
+
+        /* login modal */
+        #modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 10001;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        #modal-backdrop.visible { display: flex; }
+        .modal {
+            background: #fff;
+            color: #111;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            width: 360px;
+        }
+        .modal h2 { margin-bottom: 20px; }
+        .modal label { display: block; margin-bottom: 6px; font-weight: 600; }
+        .modal input {
+            width: 100%; padding: 10px 12px; border: 1px solid #d1d5db;
+            border-radius: 6px; margin-bottom: 15px; font-size: 14px;
+        }
+        .modal .submit-btn {
+            width: 100%; padding: 10px; background: #2563eb; color: #fff;
+            border: none; border-radius: 6px; cursor: pointer; font-size: 16px;
+        }
+        .modal .submit-btn:hover { background: #1d4ed8; }
+        .modal .error {
+            color: #dc2626; margin-bottom: 15px; font-size: 14px;
+            display: none;
+        }
+        .modal .error.visible { display: block; }
+        .modal .close-btn {
+            float: right; background: none; border: none;
+            font-size: 20px; cursor: pointer; color: #6b7280;
+            margin-top: -10px; margin-right: -10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <div class="container">
+            <a href="#">Conversations</a>
+            <a href="#">+ New</a>
+            <a href="#">Swagger</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header-row">
+            <h1>Conversations (1000)</h1>
+            <a href="#" class="btn btn-primary">+ New Conversation</a>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th><th>Client</th><th>Operator</th>
+                    <th>Subject</th><th>Status</th><th>Created At</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>Olena Shevchenko</td><td>Operator_Maryna</td><td>Bug report</td><td>open</td><td>2025-12-17 09:19</td><td><span class="btn btn-primary btn-sm">Edit</span> <span class="btn btn-danger btn-sm">Delete</span></td></tr>
+                <tr><td>2</td><td>Mykola Bondarenko</td><td>Operator_Bohdan</td><td>Account locked</td><td>open</td><td>2025-04-13 09:29</td><td><span class="btn btn-primary btn-sm">Edit</span> <span class="btn btn-danger btn-sm">Delete</span></td></tr>
+                <tr><td>3</td><td>Dmytro Tkachenko</td><td>Operator_Roman</td><td>Delivery problem</td><td>resolved</td><td>2025-04-23 19:41</td><td><span class="btn btn-primary btn-sm">Edit</span> <span class="btn btn-danger btn-sm">Delete</span></td></tr>
+                <tr><td>4</td><td>Kateryna Moroz</td><td>Operator_Daryna</td><td>Feature request</td><td>resolved</td><td>2025-01-18 13:39</td><td><span class="btn btn-primary btn-sm">Edit</span> <span class="btn btn-danger btn-sm">Delete</span></td></tr>
+                <tr><td>5</td><td>Ivan Petrenko</td><td>Operator_Vasyl</td><td>Payment issue</td><td>in_progress</td><td>2025-03-26 18:46</td><td><span class="btn btn-primary btn-sm">Edit</span> <span class="btn btn-danger btn-sm">Delete</span></td></tr>
+                <tr><td>6</td><td>Anna Kovalenko</td><td>Operator_Maryna</td><td>Refund request</td><td>closed</td><td>2025-06-13 15:05</td><td><span class="btn btn-primary btn-sm">Edit</span> <span class="btn btn-danger btn-sm">Delete</span></td></tr>
+                <tr><td>7</td><td>Yulia Melnyk</td><td>Operator_Bohdan</td><td>Technical support</td><td>open</td><td>2025-12-27 20:43</td><td><span class="btn btn-primary btn-sm">Edit</span> <span class="btn btn-danger btn-sm">Delete</span></td></tr>
+                <tr><td>8</td><td>Serhiy Lysenko</td><td>Operator_Roman</td><td>Password reset</td><td>resolved</td><td>2025-08-04 11:22</td><td><span class="btn btn-primary btn-sm">Edit</span> <span class="btn btn-danger btn-sm">Delete</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="overlay"></div>
+    <button id="secret" aria-label="hidden"></button>
+
+    <div id="modal-backdrop">
+        <div class="modal">
+            <button type="button" class="close-btn" id="close-modal">×</button>
+            <h2>Login</h2>
+            <div class="error" id="error-msg"></div>
+            <form id="login-form">
+                {% csrf_token %}
+                <label for="email">Email</label>
+                <input type="text" id="email" name="email" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+
+                <button type="submit" class="submit-btn">Log in</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('modal-backdrop');
+        const errorMsg = document.getElementById('error-msg');
+        let clicks = 0;
+
+        document.getElementById('secret').addEventListener('click', function (e) {
+            e.stopPropagation();
+            clicks++;
+            if (clicks >= 3) {
+                clicks = 0;
+                alert('Будь ласка, залогіньтесь.');
+                modal.classList.add('visible');
+            }
+        });
+
+        document.getElementById('close-modal').addEventListener('click', function () {
+            modal.classList.remove('visible');
+            errorMsg.classList.remove('visible');
+        });
+
+        document.getElementById('login-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            if (email.length < 4 || password.length < 4) {
+                errorMsg.textContent = 'Email and password must be at least 4 characters';
+                errorMsg.classList.add('visible');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('email', email);
+            formData.append('password', password);
+            formData.append('csrfmiddlewaretoken', csrf);
+
+            const response = await fetch('/login/', {
+                method: 'POST',
+                body: formData,
+                credentials: 'same-origin',
+            });
+
+            if (response.ok) {
+                window.location.href = '/conversations/';
+            } else {
+                const data = await response.json().catch(() => ({}));
+                errorMsg.textContent = data.error || 'Login failed';
+                errorMsg.classList.add('visible');
+            }
+        });
+    </script>
+</body>
+</html>
