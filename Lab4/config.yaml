@@ -1,0 +1,24 @@
+# Конфігурація лабораторної 4
+# Зміна output.strategy перемикає сховище БЕЗ зміни коду:
+#   console | kafka | redis
+
+dataset:
+  url: "https://data.sfgov.org/resource/yitu-d5am.json"
+  limit: 100
+  output_file: "data/film_locations.json"
+
+output:
+  strategy: kafka     # console | kafka | redis
+
+  console:
+    pretty: true
+
+  kafka:
+    bootstrap_servers: "localhost:9092"
+    topic: "film-locations"
+
+  redis:
+    host: "localhost"
+    port: 6379
+    db: 0
+    key_prefix: "film:"
